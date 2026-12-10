@@ -17,7 +17,7 @@
 
 ### 2026-12-11 — Claude Code — 서버 사용량 줄이기: 사이트를 미리 만들어 두는 구조로 (PR 열어 둠, 머지 금지)
 - 한 일: 레이아웃 `headers()` 제거(언어는 쿠키를 클라이언트가 읽음, 일본어만 최대 1초 가림) · 갱신 주기 1일(연습실·지역·조합·뉴스 상세·사이트맵) · OG edge 제거+1일 캐시(투표 제외) · 서울 연습실 조회 재사용(사이트맵 60초 초과 해결) · robots 6경로 차단·사이트맵 `/feed` 제외 · 연습실 썸네일 `unoptimized`. 미리 만든 페이지 6→847, ƒ 40→11
-- 바뀐 파일: `app/layout.tsx`·`middleware.ts`·`lib/i18n/index.tsx`·`lib/region-rooms.ts`·`app/robots.ts`·`app/sitemap.ts`·페이지 4개 revalidate·OG 8개·썸네일 5곳 · docs — 브랜치 `perf/static-render` PR #__PR__
+- 바뀐 파일: `app/layout.tsx`·`middleware.ts`·`lib/i18n/index.tsx`·`lib/region-rooms.ts`·`app/robots.ts`·`app/sitemap.ts`·페이지 4개 revalidate·OG 8개·썸네일 5곳 · docs — 브랜치 `perf/static-render` PR #60
 - 확인한 것: 로컬 `next start` 두 번째 요청부터 캐시 HIT · 일본어 리다이렉트·번역·`lang="ja"` · 한국어 노출 0ms(CPU 6배 감속 포함) · tsc 0·테스트 123/123·build 성공. 운영 CPU 감소는 해제 후에만 확인 가능
 - 받는 쪽: 사용자
 - 요청: ① 01-08 해제 확인 후 "PR 머지해줘" → PHASES "1월 8일 체크리스트" ② 해제 1주 뒤(01-15 무렵) Vercel Usage(Fluid Active CPU·함수 호출·이미지 변환) 확인
