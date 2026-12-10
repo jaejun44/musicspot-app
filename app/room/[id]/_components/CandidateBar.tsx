@@ -106,7 +106,7 @@ export default function CandidateBar() {
                     <Link href={`/room/${studio.id}`} onClick={() => setOpen(false)} className="flex items-center gap-3 flex-1 min-w-0">
                       <div className="relative w-12 h-12 flex-shrink-0 rounded-[10px] overflow-hidden border-[2px] border-[#0A0A0A] bg-[#0A0A0A]/5">
                         {photo ? (
-                          <Image src={photo} alt={studio.name} fill className="object-cover" sizes="48px" />
+                          <Image src={photo} alt={studio.name} fill className="object-cover" sizes="48px" unoptimized />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[20px]">🎸</div>
                         )}

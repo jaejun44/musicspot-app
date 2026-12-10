@@ -36,7 +36,7 @@ interface Props {
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.musicspotfest.com';
 
 // ISR: 지역 페이지는 1시간 캐싱. 25개 지역 전부 빌드 타임 프리렌더.
-export const revalidate = 3600;
+export const revalidate = 86400; // 하루 (데이터가 자주 안 바뀜, 2026-12 서버 사용량 줄이기)
 export const dynamicParams = false; // 정의된 지역 외 slug 는 404
 
 export function generateStaticParams() {

@@ -27,7 +27,7 @@ export default function StudioMiniCard({ studio, index }: Props) {
     >
       <div className="relative w-full h-28 bg-[#0A0A0A]/5">
         {photo ? (
-          <Image src={photo} alt={studio.name} fill className="object-cover" sizes="200px" />
+          <Image src={photo} alt={studio.name} fill className="object-cover" sizes="200px" unoptimized />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[28px]">🎸</div>
         )}

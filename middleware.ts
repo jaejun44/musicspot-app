@@ -7,8 +7,6 @@ import {
   type Locale,
 } from '@/lib/i18n/locale';
 
-const LOCALE_HEADER = 'x-locale';
-
 /**
  * 로케일 판별 우선순위:
  * 1. 쿠키 (유저가 토글로 직접 선택한 값 포함)
@@ -40,11 +38,9 @@ export function middleware(req: NextRequest) {
     return res;
   }
 
-  // 레이아웃(서버 컴포넌트)에서 읽을 수 있도록 요청 헤더에 로케일 주입
-  const requestHeaders = new Headers(req.headers);
-  requestHeaders.set(LOCALE_HEADER, locale);
-
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  // 로케일은 쿠키로만 전달한다(클라이언트 LocaleProvider가 읽음). 요청 헤더를 레이아웃에서 읽으면
+  // 페이지를 미리 만들어 둘 수 없어 요청마다 서버 렌더링이 된다(2026-12 Vercel 한도 초과).
+  const res = NextResponse.next();
   persistLocale(res, req, locale);
   persistCountry(res, req);
   return res;

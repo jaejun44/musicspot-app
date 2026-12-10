@@ -52,7 +52,7 @@ export default function RoomCompare({ studioId, rooms }: Props) {
               >
                 <div className="relative w-14 h-14 flex-shrink-0 rounded-[10px] overflow-hidden border-[2px] border-[#0A0A0A] bg-[#0A0A0A]/5">
                   {photo ? (
-                    <Image src={photo} alt={studio.name} fill className="object-cover" sizes="56px" />
+                    <Image src={photo} alt={studio.name} fill className="object-cover" sizes="56px" unoptimized />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-[22px]">🎸</div>
                   )}

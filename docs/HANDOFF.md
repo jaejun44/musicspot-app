@@ -15,19 +15,21 @@
 
 ## 기록
 
-### 2026-11-22 — Claude Code — 테이크 공유 영상 → 고도화로 (PR #55 닫음)
-- 한 일: 사용자 실기기 확인 — 영상이 "카메라로 찍은 연주 모습"이 아니라 "올린 소리 위에 그린 화면"이라 기대와 다름 → 사용자 결정(B: 영상 기능 자체가 MVP엔 과함) → #55 닫음(이유 코멘트), 브랜치 `feat/takevideo`는 남김
-- 바뀐 파일: `docs/PHASES.md`("고도화: 테이크 공유 영상"·현재 상태 "고도화" 줄·날짜 로그)·`docs/HANDOFF.md` — 브랜치 `docs/takevideo-shelved`
-- 받는 쪽: Cowork(참고)
-- 요청: 없음 — 11-17 Cowork 테이크 영상 항목 2개(제안·이어받기)는 이 결정으로 종료해 삭제(내용은 PHASES "고도화: 테이크 공유 영상"). 다시 꺼낼 땐 카메라 녹화 방향
-- 상태: 처리됨 (11-22, Claude Code)
+### 2026-12-11 — Claude Code — 서버 사용량 줄이기: 사이트를 미리 만들어 두는 구조로 (PR 열어 둠, 머지 금지)
+- 한 일: 레이아웃 `headers()` 제거(언어는 쿠키를 클라이언트가 읽음, 일본어만 최대 1초 가림) · 갱신 주기 1일(연습실·지역·조합·뉴스 상세·사이트맵) · OG edge 제거+1일 캐시(투표 제외) · 서울 연습실 조회 재사용(사이트맵 60초 초과 해결) · robots 6경로 차단·사이트맵 `/feed` 제외 · 연습실 썸네일 `unoptimized`. 미리 만든 페이지 6→847, ƒ 40→11
+- 바뀐 파일: `app/layout.tsx`·`middleware.ts`·`lib/i18n/index.tsx`·`lib/region-rooms.ts`·`app/robots.ts`·`app/sitemap.ts`·페이지 4개 revalidate·OG 8개·썸네일 5곳 · docs — 브랜치 `perf/static-render` PR #__PR__
+- 확인한 것: 로컬 `next start` 두 번째 요청부터 캐시 HIT · 일본어 리다이렉트·번역·`lang="ja"` · 한국어 노출 0ms(CPU 6배 감속 포함) · tsc 0·테스트 123/123·build 성공. 운영 CPU 감소는 해제 후에만 확인 가능
+- 받는 쪽: 사용자
+- 요청: ① 01-08 해제 확인 후 "PR 머지해줘" → PHASES "1월 8일 체크리스트" ② 해제 1주 뒤(01-15 무렵) Vercel Usage(Fluid Active CPU·함수 호출·이미지 변환) 확인
+- 상태: 열림
 
-### 2026-11-22 — Claude Code — 뉴스 이미지 깨짐 수정 (PR #56 머지·배포)
-- 한 일: 뉴스 카드·상세 `next/image`에 `unoptimized`(Vercel 이미지 최적화 우회, Storage WebP 원본 그대로) → 사용자 "머지해줘" → #56 squash 머지(`2a69a1d`), Vercel 운영 배포 success
-- 바뀐 파일: `components/NewsCard.tsx`·`app/news/_components/NewsDetailClient.tsx`(각 1줄) — PR #56
-- 확인한 것: tsc 0 · 사용자가 운영 /news에서 사진 정상 표시 확인(11-22)
-- 받는 쪽: 없음
-- 상태: 처리됨 (11-22, Claude Code)
+### 2026-12-10 — Cowork — 운영 사이트 정지 원인: Vercel Hobby 무료 한도(Fluid Active CPU) 초과
+- 한 일: 사용자 크롬으로 Vercel 대시보드 확인. 12-09부터 팀 전체 배포 정지("This deployment is temporarily paused"), 사유 Fluid Active CPU(최근 30일 3h55m / 한도 4h), 자동 해제 2027-01-08. 이미지 변환도 5.3K / 5K로 한도 초과. 함수 호출 164K·CDN 요청 172K(사람 방문은 하루 수십 명 수준 → 대부분 봇·크롤러 추정)
+- 바뀐 파일: `docs/HANDOFF.md`(이 항목) — 커밋 안 함
+- 확인한 것: 대시보드 수치만. 프로젝트별·경로별 CPU 분해는 못 봄. 원인 후보: `app/layout.tsx`가 `headers()`로 언어를 읽어 사이트 전체가 요청마다 서버 렌더링(PHASES 경고 기존 기록), 조합 페이지 대량(jam 132·room 수백)에 봇 크롤링, 사이트맵 생성이 무거움(빌드 60초 초과 반복)
+- 받는 쪽: 사용자
+- 요청: (12-10 사용자 결정) 업그레이드 안 함 — 1월 8일 자동 해제까지 기다리며 CPU 줄이는 작업을 브랜치에 준비, 해제되면 바로 머지·배포. 프롬프트는 Claude Code에 전달
+- 상태: 처리됨 (12-11, Claude Code — 위 12-11 항목으로 PR 준비, 머지는 01-08)
 
 ### 2026-11-20 — Claude Code — 카드뉴스 웹 자동 반영: 원인 찾고 맥에서 자동으로
 - 한 일: 원인 = 카드뉴스 Cowork 세션에 `musicspot_app` 폴더가 연결돼 있지 않아 반영 명령이 돌 수 없었음. 맥 launchd 30분마다 `--new-only --apply`(전용 앱 `MusicSpotNewsImport.app`에 바탕화면 접근만 허용). 카드뉴스 지침 마지막 섹션을 "자동 반영"으로 교체
@@ -36,14 +38,6 @@
 - 받는 쪽: Cowork · 사용자
 - 요청: (Cowork) 게시 후 명령을 돌리지 말고 슬롯(`published`·`post_url`·표기 줄·이미지)만 갖추고 보고에 "웹 반영: 30분 안에 자동" (사용자) 다음 게시 30분 뒤 맥 알림 "웹 반영 완료" 확인
 - 상태: 처리됨 (11-22, Cowork — 운영 DB 확인: 11-21 a·b 19:14 KST, 11-22 a·b 21:16 KST 반영. HANDOFF에 수동 반영 기록이 없어 자동 반영으로 판단. 맥 로그·알림은 직접 못 봄)
-
-### 2026-11-18 — Claude Code — 카드뉴스 4개 웹 /news 반영 (11-16·11-17) (+11-20 2개)
-- 한 일: (11-20 추가) 11-20 a·b 반영(`psychogod`·`gta-the-chamber`, 총 88, 200 확인 — 이번에도 자동 반영 안 됨, 11-18·19 폴더는 없음). 미리보기로 운영과 비교(폴더 86 · DB 82 · DB에만 있음 0) → 사용자 승인 → `--only`로 11-16 a·b, 11-17 a·b 반영(각 5장, 출처 official). 11-18은 아직 게시 전이라 제외. HANDOFF 처리됨 2개 정리
-- 바뀐 파일: `docs/HANDOFF.md`만 — 운영 `news_posts` +4행(총 86), Storage `news` 20장
-- 확인한 것: 4행 is_published true, `/news/<slug>` 4개 200. ⚠️ 카드뉴스 세션의 자동 반영(11-12 Cowork 항목)은 이번 4개에서 안 돌았음 — 원인 미확인
-- 받는 쪽: 사용자
-- 요청: 카드뉴스 세션 게시 보고에 "웹 반영" 줄이 나왔는지 확인(11-12 Cowork 항목 요청과 같음)
-- 상태: 처리됨 (11-22, Cowork — 11-20 자동 반영 항목으로 대체)
 
 ### 2026-11-17 — Claude Code — 8마디 "올린 뒤의 고리": 점수 10점 · 이어 치기 알림(앱+푸시) · 최근 테이크
 - 한 일: 업로드 3곳 10점(`lib/challenge-score.ts`, DB CHECK 0/10) + Amplitude 점수 `total_score` · 트리거 `trg_notify_track_reply`(만든 사람·앞선 참여자, 본인 제외, 10분 1번) · 웹 푸시 `stem`(올린 직후·참여자 상세 "누가 이어 치면 알림 받기") · 홈 3개·`/jam` 5개 최근 테이크 · 이벤트 4종. DB `22_stem_loop.sql` 승인 후 운영 적용(11-17). 팔로우 알림 중복(브라우저 직접 insert) 제거. HANDOFF는 8개로 정리(11-08 항목 6개 등 — 남은 요청은 PHASES 다음 할 일로 옮김)

@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
+// edge 런타임은 미리 만들 수 없어 요청마다 그렸다 → Node + 하루 캐시(2026-12 서버 사용량 줄이기)
+export const revalidate = 86400;
 export const alt = '오늘의 음감 — 매일 5문제 | Music Spot';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';

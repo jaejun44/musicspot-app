@@ -16,6 +16,8 @@
 - **`gh pr merge`가 rebase·푸시 직후 `Pull Request has merge conflicts`** (2026-11-06): 충돌을 해결해 푸시해도 GitHub가 머지 가능 여부를 다시 계산하는 몇 초 동안은 예전 상태로 거부. `gh pr view <n> --json mergeable`이 `MERGEABLE`인지 보고 재시도
 
 ## Next.js 패턴 (재발 방지)
+- **루트 레이아웃(`app/layout.tsx`)에서 `headers()`·`cookies()`를 읽지 말 것** — 사이트 전체가 요청마다 서버 렌더링이 되어 `revalidate`·`generateStaticParams`가 조용히 무시된다(빌드 표엔 ●로 나와도 `.next/prerender-manifest.json`의 routes가 0). 2026-12 Vercel Hobby CPU 한도 초과·배포 정지의 원인. 언어는 쿠키를 클라이언트(`LocaleProvider`)가 읽는다. 확인: 빌드 후 `node -e 'console.log(Object.keys(require("./.next/prerender-manifest.json").routes).length)'`
+- OG 이미지(`opengraph-image.tsx`)에 `runtime='edge'`를 쓰면 미리 만들 수 없어 요청마다 그린다 → Node + `revalidate`. 동적 경로면 빈 `generateStaticParams`도 있어야 캐시된다
 - `useSearchParams` 사용 시 반드시 `<Suspense>` 래핑 (빌드 에러 방지)
 - 서버 컴포넌트에서 `generateMetadata` → 클라이언트 컴포넌트 분리
 - Kakao SDK 초기화: `layout.tsx` 인라인 `<Script id="kakao-init">` 에서만
