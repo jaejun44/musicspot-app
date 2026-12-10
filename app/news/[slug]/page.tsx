@@ -19,7 +19,7 @@ interface Props {
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.musicspotfest.com';
 
 // ISR 1시간. 빌드 때 있는 글은 미리 만들고, 그 뒤 새 글은 첫 요청 때 만든다(dynamicParams 기본 true)
-export const revalidate = 3600;
+export const revalidate = 86400; // 하루 (데이터가 자주 안 바뀜, 2026-12 서버 사용량 줄이기)
 
 export async function generateStaticParams() {
   const rows = await fetchAllNewsSlugs();

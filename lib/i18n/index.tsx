@@ -15,7 +15,7 @@
 // 사전에 없는 문장은 한국어 원문 그대로 노출된다(안전한 폴백).
 // ─────────────────────────────────────────────────────────────
 
-import { createContext, useContext, useCallback } from 'react';
+import { createContext, useContext, useCallback, useEffect, useState } from 'react';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, type Locale } from './locale';
 import { CORE_JA } from './dict/core-ja';
 import { BAND_JA } from './dict/band-ja';
@@ -74,16 +74,39 @@ export function setLocaleAndReload(locale: Locale): void {
 // ─── Provider / Hooks ───
 const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 
-export function LocaleProvider({
-  locale,
-  children,
-}: {
-  locale: Locale;
-  children: React.ReactNode;
-}) {
+/** 가리기 클래스(app/layout.tsx head 스크립트가 일본어 쿠키일 때만 붙임) */
+const JA_PENDING_CLASS = 'ms-ja-pending';
+
+/**
+ * 서버 HTML은 항상 한국어(미리 만들어 둔 페이지). hydration은 한국어로 맞춘 뒤
+ * 쿠키가 ja면 바로 바꾸고, 바뀐 화면이 그려진 뒤 가리기를 푼다.
+ */
+export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+
+  useEffect(() => {
+    const cookieLocale = getClientLocale();
+    if (cookieLocale !== DEFAULT_LOCALE) setLocale(cookieLocale);
+    else revealPage();
+  }, []);
+
+  useEffect(() => {
+    if (locale === DEFAULT_LOCALE) return;
+    document.documentElement.lang = locale;
+    revealPage();
+  }, [locale]);
+
   return (
     <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
   );
+}
+
+function revealPage() {
+  const root = document.documentElement;
+  if (!root.classList.contains(JA_PENDING_CLASS)) return;
+  root.classList.remove(JA_PENDING_CLASS);
+  // 일본어 모드 가림 시간 측정용(performance 탭·콘솔에서 확인)
+  performance.mark('ms-ja-revealed');
 }
 
 export function useLocale(): Locale {

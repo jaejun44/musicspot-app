@@ -1,7 +1,12 @@
 import { ImageResponse } from 'next/og';
 import { supabase } from '@/lib/supabase';
 
-export const runtime = 'edge';
+// edge 런타임은 미리 만들 수 없어 요청마다 그렸다 → Node + 하루 캐시(2026-12 서버 사용량 줄이기)
+export const revalidate = 86400;
+// 빈 목록 = 빌드 때는 안 그리고, 첫 요청 때 그린 뒤 하루 캐시(이게 없으면 revalidate가 무시되고 요청마다 그림)
+export async function generateStaticParams() {
+  return [];
+}
 export const alt = '8마디 챌린지 | Music Spot';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';

@@ -3,7 +3,9 @@
 > **읽는 법 (사람·Claude Code·Cowork 공통)**: 작업 시작 땐 **맨 위부터 첫 `---` 줄까지("현재 상태", 약 30줄)만** 읽는다(전체 약 70KB — 통째 읽기 금지).
 > 할 일·보류 상세는 "## 진행 중 / 다음 작업", 과거 상세는 아래 날짜 로그를 필요할 때 grep으로. 에이전트 인수인계·규칙은 `docs/HANDOFF.md`.
 
-## 현재 상태 (최종 갱신 2026-11-22)
+## 현재 상태 (최종 갱신 2026-12-11)
+
+**⛔ 운영 정지 중(2026-12-09~2027-01-08)** — Vercel Hobby 무료 한도 초과(Fluid Active CPU 30일 3h55m/4h, 이미지 변환 5.3K/5K)로 팀 전체 배포 정지. 업그레이드 안 하고 자동 해제(01-08)까지 대기(사용자 결정 12-10). 서버 사용량 줄이기 PR(브랜치 `perf/static-render`)은 **열어 두고 해제일에 머지** → 아래 "진행 중 / 다음 작업"의 "1월 8일 체크리스트"
 
 **운영**: https://www.musicspotfest.com — main 자동 배포(Vercel). 최신 머지 PR·열린 PR은 `git log --oneline -3`·`gh pr list`로 확인(번호를 여기 적지 않음 — 금방 낡는다)
 
@@ -332,6 +334,16 @@ ProjectDetailModal.tsx  tracks를 section별로 그룹핑(orderedSectionUrls/lay
 
 ## 진행 중 / 다음 작업
 
+### 1월 8일 체크리스트 (Vercel 배포 정지 해제일, 2026-12-11 작성)
+1. 해제 확인 — Vercel 대시보드에서 "temporarily paused"가 사라졌는지, 운영 https://www.musicspotfest.com 이 열리는지
+2. PR 머지 — 사용자가 "PR 머지해줘" → 서버 사용량 줄이기 PR(브랜치 `perf/static-render`) squash 머지
+3. 배포 확인 — main 자동 배포가 success인지(빌드 로그에 "Restarted static page generation for /sitemap.xml" 경고가 없는지)
+4. 주요 경로 200 확인 — `/` `/region/hongdae` `/rooms/seoul-band` `/room/<id>` `/news` `/news/<slug>` `/jam/a-minor-blues` `/ear` `/stems` `/sitemap.xml` `/robots.txt` + 응답 헤더 `x-vercel-cache`가 두 번째부터 HIT인지 · 일본어 쿠키(`NEXT_LOCALE=ja`)로 `/region` → `/` 리다이렉트 · Cron `/api/cron/push-reminders`가 다음 20:00 KST에 200인지(Vercel Cron 로그)
+5. 3일 뒤(01-11 무렵) — Vercel Usage에서 Fluid Active CPU·함수 호출·이미지 변환이 줄었는지. 1주 뒤(01-15 무렵) 30일 추세 다시 확인 → 줄지 않으면 경로별 호출(봇) 확인 후 방화벽·봇 차단 검토(대시보드 변경은 사용자 승인)
+
+### 후속: 퀴즈 캐릭터 PNG 줄이기 (2026-12-11)
+`/quiz` 캐릭터(`public/ms_character/*.png`)는 원본이 2~3MB인데 36~160px로 보여서 Vercel 이미지 최적화를 그대로 둠. 원본을 작게(예: 320px WebP) 줄여 두면 `unoptimized`로 최적화도 끌 수 있음(이미지 변환 한도 절약)
+
 ### 재방문 루프 후속 (2026-11-06 출시분)
 - **지표 확인 (11-13 무렵, 출시 1주 뒤)**: `docs/ANALYTICS.md` "재방문 측정"(D7 잔존, 목표 20%) · "투표 링크 재진입" 쿼리. QA는 `utm_campaign=codex_qa`, QA 투표 `5845fd1a`·`ad15dff2`·`966f9741` 제외
   - 세션당 상세 조회(1.07 → ?), `compare_click`/`compare_view`, `vote_create` 수, 투표 링크당 멤버 유입
@@ -351,7 +363,7 @@ ProjectDetailModal.tsx  tracks를 section별로 그룹핑(orderedSectionUrls/lay
   - 사전 누락 시 한국어 폴백
 - 잔여 한국어 스캔: `grep -rlP "[가-힣]" --include="*.tsx" app components`
 
-⚠️ `app/layout.tsx`가 `headers()`의 `x-locale`을 읽어 전체 동적 렌더링이 됨. ISR/SSG가 필요해지면 경로 기반 `/ja` 방식으로 전환할 것.
+✅ (2026-12-11 해결) `app/layout.tsx`가 `headers()`의 `x-locale`을 읽어 전체가 동적 렌더링되던 문제 → 서버는 항상 한국어, 일본어는 쿠키를 클라이언트가 읽어 전환(A안). 경로 기반 `/ja`는 안 함. 상세는 2026-12-11 날짜 로그
 
 ### 보류: 보안 — 남은 2건은 가입자 50명 넘으면 (2026-11-06 결정, 당시 12명)
 - ✅ 운영 `ADMIN_PASSWORD` 교체 완료(2026-11-06, 사용자가 Vercel에서 직접) — 시즌 시상이 이제 실제로 동작하고 칭호는 회수 불가라 50명 기준 보류에서 제외했던 항목
@@ -1085,3 +1097,24 @@ PR #4(`e1d9ce6`), PR #5(`85ca2ac`) 머지·운영 배포. 작업 브랜치는 �
 
 ## 2026-11-22 — 테이크 공유 영상 → 고도화로 (PR #55 닫음, 코드 변경 없음)
 - 실기기 확인에서 방향 불일치(화면 영상 ≠ 기대한 카메라 연주 영상) → 사용자 결정으로 MVP에서 빼고 고도화 단계에 적용. 상세·방향은 "고도화: 테이크 공유 영상"
+
+## 2026-12-11 — 서버 사용량 줄이기: 사이트를 "미리 만들어 두는" 구조로 (DB·의존성 변경 없음, PR 열어 둠 — 01-08 해제 후 머지)
+- **원인**: Vercel Hobby 한도 초과로 12-09부터 배포 정지(HANDOFF 12-10 Cowork). `app/layout.tsx`가 `headers().get('x-locale')`를 읽어 모든 페이지의 `revalidate`·`generateStaticParams`가 무시되고 **미리 만든 페이지 0개** — 빌드 표의 ●도 실제로는 요청마다 서버 렌더링. 연습실·지역·백킹 잼·뉴스 수백 페이지를 봇이 크롤링할 때마다 서버 계산. OG 이미지 9개도 `runtime='edge'`라 매번 그림
+- **언어(A안, 사용자 승인)**: 서버는 항상 한국어 HTML(`<html lang="ko">`). `<head>` 인라인 스크립트가 쿠키 `NEXT_LOCALE=ja`일 때만 `lang="ja"` + `ms-ja-pending` 클래스(body 가림) → `LocaleProvider`가 쿠키를 읽어 일본어로 바꾼 직후 클래스 제거. 안전장치: 1초 타이머로 무조건 보임 · 스크립트가 실패하거나 JS가 꺼지면 클래스가 안 붙어 안 가림 · 한국어엔 적용 안 됨. middleware의 `x-locale` 헤더 주입 제거(차단 경로 리다이렉트·쿠키 저장은 그대로)
+- **갱신 주기**: 연습실 상세·지역·조합·뉴스 상세·사이트맵 1시간 → **1일** · 뉴스 목록 1시간 · 8마디 상세 5분 유지 · OG 이미지(투표 제외 8개) edge 제거 + 1일 캐시(동적 경로 5개는 빈 `generateStaticParams`로 첫 요청 때 그림) · `/vote` OG는 그대로 요청마다
+- **사이트맵 60초 초과**: 빌드 때 `fetchSeoulStudios`(서울 연습실 전체 `select *`)를 지역·조합·사이트맵이 동시에 수십 번 보내 statement timeout → 같은 프로세스에서 5분 재사용(`lib/region-rooms.ts`, 실패는 바로 버림) → 경고 사라짐
+- **robots**: `Disallow` 추가 `/login` `/auth/` `/my-band` `/my-bookings` `/feedback` `/room/new`(기존 `/admin` `/api/`). `/vote`·`/split`은 막지 않음(noindex지만 카톡·X 미리보기 봇이 OG를 읽어야 함). 사이트맵에서 `/feed` 제외. 검색 유입 경로(지역·연습실·조합·뉴스·백킹 잼·음감)는 그대로
+- **이미지**: 연습실 외부 사진 썸네일 5곳 `unoptimized`(`CandidateBar`·`RoomCompare`·`AskMembersSheet`·`VoteClient`·`StudioMiniCard`). 최적화를 거치는 것은 `/quiz` 캐릭터 PNG만 남음(후속 과제). 뉴스는 11-22에 이미 끔
+- **빌드 전후** (로컬 `npm run build`)
+
+| | ƒ 요청마다 | ● 미리 생성 | ○ 정적 | 실제 미리 만든 수(prerender-manifest) | 사이트맵 재시도 |
+|---|---|---|---|---|---|
+| 전 | 40 | 8(실제론 동작 안 함) | 6 | 6 (페이지 0) | 있음(60초 초과, 빌드 2분 11초) |
+| 후 | 11 | 13 | 30 | 847 (연습실 501·뉴스 127·잼 133·지역 33·커뮤니티 12·프로필 9·8마디 7 등) | 없음 |
+
+  남은 ƒ 11 = `/vote/[id]`(+OG)·`/split/[id]`·`/my-band/[id]`·`/admin/[id]`·API 6개 — 사람마다 다르거나 API라 맞음
+- **확인**: `next start`에서 홈·지역·조합·연습실 상세·뉴스·잼·음감·8마디·OG·사이트맵 두 번째 요청부터 `x-nextjs-cache: HIT`(미리 안 만든 연습실 상세·동적 OG는 첫 요청 MISS → 이후 HIT) · 일본어 쿠키로 `/region` `/rooms` `/room` `/search` `/vote` `/split` → 307 `/`, `/news` `/jam` 200 · 첫 방문 `Accept-Language: ja` → `NEXT_LOCALE=ja` 쿠키 · 일본어 `lang="ja"`·메뉴 번역 · 콘솔 hydration 오류 없음 · Cron 인증 없이 401(그대로)
+- **일본어 가림 시간(로컬 측정)**: 보통 CPU 13~127ms, CPU 6배 감속 106~664ms(홈이 가장 김) — 두 경우 모두 **한국어가 보인 시간 0ms**. JS 청크를 막으면 1초 뒤 보임(lang=ja 유지), JS 꺼짐이면 가리지 않음. 한국어는 가림 없음
+- tsc 0 · 테스트 123/123 · build 성공 · `npm run lint`는 이전부터 설정 없음
+- **해제 후 확인**: 위 "1월 8일 체크리스트". 실제 CPU 감소 폭은 운영에서만 확인 가능
+

@@ -471,7 +471,7 @@ export default function VoteClient({ voteId }: { voteId: string }) {
                     </span>
                     <span className="relative w-14 h-14 flex-shrink-0 rounded-[10px] overflow-hidden border-[2px] border-[#0A0A0A] bg-[#0A0A0A]/5">
                       {s?.photos?.[0] ? (
-                        <Image src={s.photos[0]} alt={s.name} fill className="object-cover" sizes="56px" />
+                        <Image src={s.photos[0]} alt={s.name} fill className="object-cover" sizes="56px" unoptimized />
                       ) : (
                         <span className="w-full h-full flex items-center justify-center text-[22px]">🎸</span>
                       )}

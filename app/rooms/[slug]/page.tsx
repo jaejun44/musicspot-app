@@ -25,7 +25,7 @@ interface Props {
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.musicspotfest.com';
 
 // 지역 페이지와 같은 ISR 1시간. 정의된 조합만(그 외 404)
-export const revalidate = 3600;
+export const revalidate = 86400; // 하루 (데이터가 자주 안 바뀜, 2026-12 서버 사용량 줄이기)
 export const dynamicParams = false;
 
 export function generateStaticParams() {

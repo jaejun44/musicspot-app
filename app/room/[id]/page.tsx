@@ -20,7 +20,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.musicspotfest.
 // ISR: 룸 상세는 거의 변하지 않으므로 1시간 캐싱.
 // 빌드 시 generateStaticParams 의 인기 룸을 프리렌더하고,
 // 그 외 id 는 첫 요청 때 생성 후 캐싱(dynamicParams=true).
-export const revalidate = 3600;
+export const revalidate = 86400; // 하루 (데이터가 자주 안 바뀜, 2026-12 서버 사용량 줄이기)
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
